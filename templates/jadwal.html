@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Jadwal Kuliah - KuliahTrack{% endblock %}
+{% block content %}
+<h3 class="mb-3">Kelola Jadwal Kuliah Mingguan</h3>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header fw-bold">Tambah Jadwal Kuliah</div>
+    <div class="card-body">
+        {% if not daftar_matkul %}
+            <div class="alert alert-warning mb-0">
+                Tambahkan <a href="{{ url_for('matkul') }}">Mata Kuliah</a> terlebih dahulu sebelum membuat jadwal.
+            </div>
+        {% else %}
+        <form method="POST" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Mata Kuliah</label>
+                <select name="id_matkul" class="form-select" required>
+                    {% for m in daftar_matkul %}
+                    <option value="{{ m.id_matkul }}">{{ m.kode_matkul }} - {{ m.nama_matkul }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Hari</label>
+                <select name="hari" class="form-select" required>
+                    {% for h in hari_list %}
+                    <option value="{{ h }}">{{ h }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Jam Mulai</label>
+                <input type="time" name="jam_mulai" class="form-control" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Jam Selesai</label>
+                <input type="time" name="jam_selesai" class="form-control" required>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">Ruang</label>
+                <input type="text" name="ruangan" class="form-control" placeholder="R.301">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">Jenis</label>
+                <select name="jenis_kelas" class="form-select">
+                    {% for jk in jenis_kelas_list %}
+                    <option value="{{ jk }}">{{ jk }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Tambah</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Hari</th>
+                    <th>Waktu</th>
+                    <th>Mata Kuliah</th>
+                    <th>Jenis</th>
+                    <th>Ruangan</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for j in daftar_jadwal %}
+                <tr>
+                    <td class="fw-bold">{{ j.hari }}</td>
+                    <td>{{ j.jam_mulai }} - {{ j.jam_selesai }}</td>
+                    <td>
+                        <span class="badge" style="background-color: {{ j.warna_label }}">{{ j.kode_matkul }}</span>
+                        {{ j.nama_matkul }}
+                    </td>
+                    <td><span class="badge bg-secondary">{{ j.jenis_kelas }}</span></td>
+                    <td>{{ j.ruangan or '-' }}</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editJadwal{{ j.id_jadwal }}">Ubah</button>
+                        <form method="POST" action="{{ url_for('delete_jadwal', id_jadwal=j.id_jadwal) }}" class="d-inline" onsubmit="return confirm('Hapus jadwal ini?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+
+                <!-- Modal Edit Jadwal -->
+                <div class="modal fade" id="editJadwal{{ j.id_jadwal }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <form method="POST" action="{{ url_for('edit_jadwal', id_jadwal=j.id_jadwal) }}" class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Ubah Jadwal Kuliah</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-2">
+                                    <label class="form-label">Mata Kuliah</label>
+                                    <select name="id_matkul" class="form-select" required>
+                                        {% for m in daftar_matkul %}
+                                        <option value="{{ m.id_matkul }}" {% if m.id_matkul == j.id_matkul %}selected{% endif %}>
+                                            {{ m.kode_matkul }} - {{ m.nama_matkul }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Hari</label>
+                                    <select name="hari" class="form-select" required>
+                                        {% for h in hari_list %}
+                                        <option value="{{ h }}" {% if h == j.hari %}selected{% endif %}>{{ h }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col">
+                                        <label class="form-label">Jam Mulai</label>
+                                        <input type="time" name="jam_mulai" class="form-control" value="{{ j.jam_mulai }}" required>
+                                    </div>
+                                    <div class="col">
+                                        <label class="form-label">Jam Selesai</label>
+                                        <input type="time" name="jam_selesai" class="form-control" value="{{ j.jam_selesai }}" required>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Ruangan</label>
+                                    <input type="text" name="ruangan" class="form-control" value="{{ j.ruangan or '' }}">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label">Jenis Kelas</label>
+                                    <select name="jenis_kelas" class="form-select">
+                                        {% for jk in jenis_kelas_list %}
+                                        <option value="{{ jk }}" {% if jk == j.jenis_kelas %}selected{% endif %}>{{ jk }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-3">Belum ada jadwal kuliah.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
