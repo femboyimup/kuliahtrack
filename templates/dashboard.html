@@ -1,104 +1,164 @@
 {% extends "base.html" %}
-{% block title %}Dashboard - KuliahTrack{% endblock %}
-{% block content %}
-<h3 class="mb-4">Dashboard Ringkasan</h3>
+{% block title %}Dashboard — KuliahTrack{% endblock %}
 
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="card border-primary h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Mata Kuliah</h6>
-                <h2 class="mb-0">{{ total_matkul }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card border-info h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Sesi Jadwal / Minggu</h6>
-                <h2 class="mb-0">{{ total_jadwal }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card border-warning h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Tugas Aktif</h6>
-                <h2 class="mb-0 text-warning">{{ tugas_aktif }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card border-success h-100">
-            <div class="card-body">
-                <h6 class="text-muted">Tugas Selesai</h6>
-                <h2 class="mb-0 text-success">{{ tugas_selesai }}</h2>
-            </div>
-        </div>
-    </div>
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Ringkasan Akademik</h4>
+    <p class="text-secondary small mb-0">Hari ini: <span class="fw-semibold text-primary">{{ hari_ini }}</span></p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('jadwal') }}" class="btn btn-outline-secondary btn-sm px-3 rounded-2">+ Jadwal</a>
+    <a href="{{ url_for('tugas') }}" class="btn btn-primary btn-sm px-3 rounded-2">+ Tugas Baru</a>
+  </div>
 </div>
 
-<div class="row g-4">
-    <!-- Pengingat Tenggat Waktu -->
-    <div class="col-lg-6">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-danger text-white fw-bold">
-                Pengingat Tenggat Tugas
-            </div>
-            <div class="card-body">
-                {% if pengingat_tugas %}
-                    <div class="list-group list-group-flush">
-                        {% for t in pengingat_tugas %}
-                        <div class="list-group-item px-0">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <span class="badge" style="background-color: {{ t.warna_label }}">{{ t.kode_matkul }}</span>
-                                    <strong>{{ t.judul_tugas }}</strong>
-                                    <div class="small text-muted">
-                                        Prioritas: {{ t.tingkat_prioritas }} | Status: {{ t.status_pengerjaan }}
-                                    </div>
-                                </div>
-                                <span class="badge {% if t.tenggat_waktu < now %}bg-danger{% else %}bg-warning text-dark{% endif %}">
-                                    {{ t.tenggat_waktu.strftime('%d/%m/%Y %H:%M') }}
-                                </span>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="text-muted mb-0">Tidak ada tugas mendesak dalam 3 hari ke depan.</p>
-                {% endif %}
-            </div>
-        </div>
-    </div>
+<!-- Bento KPI Cards -->
+{% set total_semua_tugas = (tugas_aktif or 0) + (tugas_selesai or 0) %}
+{% set persen_selesai = ((tugas_selesai / total_semua_tugas) * 100)|round|int if total_semua_tugas > 0 else 0 %}
 
-    <!-- Jadwal Kuliah Hari Ini -->
-    <div class="col-lg-6">
-        <div class="card shadow-sm h-100">
-            <div class="card-header bg-primary text-white fw-bold">
-                Jadwal Kuliah Hari Ini ({{ hari_ini }})
-            </div>
-            <div class="card-body">
-                {% if jadwal_hari_ini %}
-                    <div class="list-group list-group-flush">
-                        {% for j in jadwal_hari_ini %}
-                        <div class="list-group-item px-0">
-                            <div class="d-flex justify-content-between">
-                                <div>
-                                    <span class="badge" style="background-color: {{ j.warna_label }}">{{ j.kode_matkul }}</span>
-                                    <strong>{{ j.nama_matkul }}</strong> ({{ j.jenis_kelas }})
-                                    <div class="small text-muted">Ruang: {{ j.ruangan or '-' }} | Dosen: {{ j.dosen_pengampu or '-' }}</div>
-                                </div>
-                                <span class="fw-semibold text-primary">{{ j.jam_mulai }} - {{ j.jam_selesai }}</span>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="text-muted mb-0">Tidak ada jadwal perkuliahan pada hari {{ hari_ini }}.</p>
-                {% endif %}
-            </div>
-        </div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="kt-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small text-secondary fw-medium">Mata Kuliah</span>
+        <span class="badge rounded-2 bg-primary bg-opacity-10 text-primary p-2">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        </span>
+      </div>
+      <h3 class="fw-bold mb-0">{{ total_matkul }}</h3>
+      <span class="small text-secondary">Terdaftar semester ini</span>
     </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kt-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small text-secondary fw-medium">Sesi / Minggu</span>
+        <span class="badge rounded-2 bg-info bg-opacity-10 text-info p-2">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </span>
+      </div>
+      <h3 class="fw-bold mb-0">{{ total_jadwal }}</h3>
+      <span class="small text-secondary">Pertemuan terjadwal</span>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kt-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small text-secondary fw-medium">Tugas Aktif</span>
+        <span class="badge rounded-2 bg-warning bg-opacity-10 text-warning p-2">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </span>
+      </div>
+      <h3 class="fw-bold text-warning mb-0">{{ tugas_aktif }}</h3>
+      <span class="small text-secondary">Perlu diselesaikan</span>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kt-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="small text-secondary fw-medium">Tugas Selesai</span>
+        <span class="badge rounded-2 bg-success bg-opacity-10 text-success p-2">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </span>
+      </div>
+      <div class="d-flex align-items-baseline gap-2">
+        <h3 class="fw-bold text-success mb-0">{{ tugas_selesai }}</h3>
+        <span class="small text-secondary">({{ persen_selesai }}%)</span>
+      </div>
+      <div class="progress mt-2" style="height: 5px;">
+        <div class="progress-bar bg-success" style="width: {{ persen_selesai }}%"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Panels -->
+<div class="row g-4">
+  <!-- Pengingat Tenggat Tugas -->
+  <div class="col-lg-6">
+    <div class="kt-card h-100 d-flex flex-column">
+      <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--kt-border) !important;">
+        <div class="d-flex align-items-center gap-2">
+          <span class="rounded-circle bg-danger" style="width:8px;height:8px;"></span>
+          <h6 class="fw-bold mb-0">Pengingat Tenggat Tugas</h6>
+        </div>
+        <a href="{{ url_for('tugas') }}" class="small text-decoration-none fw-medium">Semua Tugas &rarr;</a>
+      </div>
+
+      <div class="p-3 flex-grow-1">
+        {% if pengingat_tugas %}
+          <div class="d-flex flex-column gap-2">
+            {% for t in pengingat_tugas %}
+            <div class="p-3 rounded-3 border" style="border-color: var(--kt-border) !important; border-left: 4px solid {{ t.warna_label }} !important;">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                <div>
+                  <span class="badge mb-1" style="background-color: {{ t.warna_label }};">{{ t.kode_matkul }}</span>
+                  <div class="fw-semibold">{{ t.judul_tugas }}</div>
+                </div>
+                <span class="badge {% if now is defined and t.tenggat_waktu < now %}bg-danger{% else %}bg-warning text-dark{% endif %} text-nowrap">
+                  {{ t.tenggat_waktu.strftime('%d %b, %H:%M') }}
+                </span>
+              </div>
+              <div class="small text-secondary">
+                Prioritas: <span class="fw-medium">{{ t.tingkat_prioritas }}</span> &bull; Status: {{ t.status_pengerjaan }}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-secondary">
+            <p class="mb-1 fw-medium">Tidak ada tenggat mendesak</p>
+            <small>Semua tugas dalam 3 hari ke depan sudah terkendali.</small>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Jadwal Kuliah Hari Ini -->
+  <div class="col-lg-6">
+    <div class="kt-card h-100 d-flex flex-column">
+      <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--kt-border) !important;">
+        <div class="d-flex align-items-center gap-2">
+          <span class="rounded-circle bg-primary" style="width:8px;height:8px;"></span>
+          <h6 class="fw-bold mb-0">Jadwal Kuliah ({{ hari_ini }})</h6>
+        </div>
+        <a href="{{ url_for('jadwal') }}" class="small text-decoration-none fw-medium">Jadwal Lengkap &rarr;</a>
+      </div>
+
+      <div class="p-3 flex-grow-1">
+        {% if jadwal_hari_ini %}
+          <div class="d-flex flex-column gap-2">
+            {% for j in jadwal_hari_ini %}
+            <div class="p-3 rounded-3 border" style="border-color: var(--kt-border) !important; border-left: 4px solid {{ j.warna_label }} !important;">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <div>
+                  <span class="badge me-1" style="background-color: {{ j.warna_label }};">{{ j.kode_matkul }}</span>
+                  <span class="fw-semibold">{{ j.nama_matkul }}</span>
+                </div>
+                <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold">
+                  {{ j.jam_mulai }} – {{ j.jam_selesai }}
+                </span>
+              </div>
+              <div class="small text-secondary">
+                {{ j.jenis_kelas }} &bull; Ruang: <span class="fw-medium">{{ j.ruangan or '-' }}</span>
+                {% if j.dosen_pengampu %} &bull; {{ j.dosen_pengampu }}{% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-secondary">
+            <p class="mb-1 fw-medium">Tidak ada perkuliahan hari {{ hari_ini }}</p>
+            <small>Gunakan waktu luang untuk mencicil tugas aktif.</small>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

@@ -1,27 +1,41 @@
 {% extends "base.html" %}
-{% block title %}Login - KuliahTrack{% endblock %}
+{% block title %}Login — KuliahTrack{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h4 class="card-title text-center mb-4">Login Mahasiswa</h4>
-                <form method="POST">
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Password</label>
-                        <input type="password" name="password" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Masuk</button>
-                </form>
-                <p class="text-center mt-3 mb-0">
-                    Belum punya akun? <a href="{{ url_for('register') }}">Registrasi di sini</a>
-                </p>
-            </div>
-        </div>
+<div class="position-fixed top-0 end-0 p-3">
+  <button type="button" class="kt-theme-btn js-theme-toggle" aria-label="Ganti Tema">
+    <svg class="icon-moon" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+    <svg class="icon-sun" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+  </button>
+</div>
+
+<div class="row justify-content-center align-items-center" style="min-height: 82vh;">
+  <div class="col-sm-10 col-md-7 col-lg-5 col-xl-4">
+    <div class="text-center mb-4">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white mb-2" style="width:44px;height:44px;">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      </div>
+      <h4 class="fw-bold mb-1">Selamat Datang Kembali</h4>
+      <p class="text-secondary small mb-0">Masuk untuk mengelola jadwal & tugas kuliah Anda</p>
     </div>
+
+    <div class="kt-card p-4">
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Email Mahasiswa</label>
+          <input type="email" name="email" class="form-control" placeholder="nama@mahasiswa.ac.id" required autofocus>
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">Password</label>
+          <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Masuk ke Dashboard</button>
+      </form>
+    </div>
+
+    <p class="text-center small text-secondary mt-3 mb-0">
+      Belum punya akun? <a href="{{ url_for('register') }}" class="text-decoration-none fw-semibold">Daftar sekarang</a>
+    </p>
+  </div>
 </div>
 {% endblock %}
