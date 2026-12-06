@@ -2,45 +2,45 @@
 {% block title %}Registrasi — KuliahTrack{% endblock %}
 
 {% block content %}
-<div class="position-fixed top-0 end-0 p-3">
-  <button type="button" class="kt-theme-btn js-theme-toggle" aria-label="Ganti Tema">
-    <svg class="icon-moon" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-    <svg class="icon-sun" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+<div class="kt-auth-wrapper">
+  <button type="button" class="kt-theme-btn kt-auth-theme-toggle" data-theme-toggle title="Ganti Tema">
+    <i class="bi bi-sun" data-theme-icon></i>
   </button>
-</div>
 
-<div class="row justify-content-center align-items-center" style="min-height: 85vh;">
-  <div class="col-sm-10 col-md-8 col-lg-5">
-    <div class="text-center mb-4">
-      <h4 class="fw-bold mb-1">Buat Akun KuliahTrack</h4>
-      <p class="text-secondary small mb-0">Atur mata kuliah, jadwal, dan prioritas tugas dalam satu tempat</p>
+  <div class="text-center mb-4">
+    <div class="kt-brand-icon kt-brand-icon-lg">
+      <i class="bi bi-book fs-5"></i>
     </div>
-
-    <div class="kt-card p-4">
-      <form method="POST">
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">Nama Lengkap</label>
-          <input type="text" name="nama_lengkap" class="form-control" placeholder="Contoh: Budi Santoso" required autofocus>
-        </div>
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">NIM</label>
-          <input type="text" name="nim" class="form-control" placeholder="Contoh: 23051204001" required>
-        </div>
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">Email</label>
-          <input type="email" name="email" class="form-control" placeholder="nama@mahasiswa.ac.id" required>
-        </div>
-        <div class="mb-4">
-          <label class="form-label small fw-semibold">Password</label>
-          <input type="password" name="password" class="form-control" placeholder="Minimal 6 karakter" required>
-        </div>
-        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Daftar Akun</button>
-      </form>
-    </div>
-
-    <p class="text-center small text-secondary mt-3 mb-0">
-      Sudah memiliki akun? <a href="{{ url_for('login') }}" class="text-decoration-none fw-semibold">Masuk di sini</a>
-    </p>
+    <h1 class="h3 fw-bold mb-1">Buat Akun KuliahTrack</h1>
+    <p class="kt-page-subtitle">Atur mata kuliah, jadwal, dan prioritas tugas dalam satu tempat</p>
   </div>
+
+  <div class="kt-auth-card">
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="kt-label">Nama Lengkap</label>
+        <input type="text" name="nama_lengkap" class="form-control kt-input" placeholder="Contoh: Budi Santoso" required>
+      </div>
+      <div class="mb-3">
+        <label class="kt-label">NIM</label>
+        <input type="text" name="nim" class="form-control kt-input" placeholder="Contoh: 23051204001" required>
+      </div>
+      <div class="mb-3">
+        <label class="kt-label">Email</label>
+        <input type="email" name="email" class="form-control kt-input" placeholder="nama@mahasiswa.ac.id" required autocomplete="email">
+      </div>
+      <div class="mb-4">
+        <label class="kt-label">Password</label>
+        <input type="password" id="registerPassword" name="password" class="form-control kt-input" placeholder="Minimal 6 karakter" minlength="6" required autocomplete="new-password">
+        <div id="registerPasswordFeedback" class="small mt-1 text-secondary">Gunakan minimal 6 karakter.</div>
+      </div>
+      <button type="submit" class="kt-btn-primary w-100 py-2">Daftar Akun</button>
+    </form>
+  </div>
+
+  <p class="text-center mt-3 small" style="color: var(--kt-text-muted);">
+    Sudah memiliki akun? <a href="{{ url_for('login') }}" class="text-decoration-none fw-semibold" style="color: var(--kt-primary-text);">Masuk di sini</a>
+  </p>
 </div>
 {% endblock %}

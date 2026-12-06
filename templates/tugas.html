@@ -2,107 +2,140 @@
 {% block title %}Daftar Tugas — KuliahTrack{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
   <div>
-    <h4 class="fw-bold mb-1">Daftar Tugas & Matriks Eisenhower</h4>
-    <p class="text-secondary small mb-0">Prioritaskan tugas berdasarkan tingkat urgensi dan tenggat waktu</p>
+    <h1 class="kt-page-title">Daftar Tugas &amp; Matriks Eisenhower</h1>
+    <p class="kt-page-subtitle">Prioritaskan tugas berdasarkan tingkat urgensi dan tenggat waktu</p>
   </div>
-  <button class="btn btn-primary btn-sm px-3" type="button" data-bs-toggle="collapse" data-bs-target="#formTambahTugas">
-    + Tambah Tugas
-  </button>
-</div>
 
-<!-- Form Tambah Tugas -->
-<div class="collapse show mb-4" id="formTambahTugas">
-  <div class="kt-card p-3 p-md-4">
-    <h6 class="fw-bold mb-3">Buat Tugas Baru</h6>
-    {% if not daftar_matkul %}
-      <div class="alert alert-warning mb-0">
-        Belum ada mata kuliah. Silakan tambahkan <a href="{{ url_for('matkul') }}" class="fw-semibold">mata kuliah</a> terlebih dahulu.
-      </div>
-    {% else %}
-      <form method="POST" class="row g-3">
-        <div class="col-md-4">
-          <label class="form-label small fw-semibold">Mata Kuliah</label>
-          <select name="id_matkul" class="form-select" required>
-            {% for m in daftar_matkul %}
-              <option value="{{ m.id_matkul }}">{{ m.kode_matkul }} — {{ m.nama_matkul }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label class="form-label small fw-semibold">Judul Tugas</label>
-          <input type="text" name="judul_tugas" class="form-control" placeholder="Contoh: Laporan Praktikum Modul 4" required>
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label small fw-semibold">Tenggat Waktu</label>
-          <input type="datetime-local" name="tenggat_waktu" class="form-control" required>
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label small fw-semibold">Pengingat (Opsional)</label>
-          <input type="datetime-local" name="waktu_pengingat" class="form-control">
-        </div>
-        <div class="col-md-5">
-          <label class="form-label small fw-semibold">Deskripsi / Catatan</label>
-          <input type="text" name="deskripsi" class="form-control" placeholder="Detail ketentuan pengumpulan...">
-        </div>
-        <div class="col-6 col-md-3">
-          <label class="form-label small fw-semibold">Prioritas (Eisenhower)</label>
-          <select name="tingkat_prioritas" class="form-select">
-            {% for p in prioritas_list %}
-              <option value="{{ p }}">{{ p }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-6 col-md-2">
-          <label class="form-label small fw-semibold">Status Awal</label>
-          <select name="status_pengerjaan" class="form-select">
-            {% for s in status_list %}
-              <option value="{{ s }}">{{ s }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="col-md-2 d-flex align-items-end">
-          <button type="submit" class="btn btn-primary w-100">Simpan Tugas</button>
-        </div>
-      </form>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <!-- [Frontend #4] View Switcher: Table vs Eisenhower 2x2 Matrix -->
+    <div class="kt-view-switcher" role="group" aria-label="Mode Tampilan Tugas">
+      <button type="button" class="kt-view-btn active" data-task-view="table">
+        <i class="bi bi-table"></i> Tabel
+      </button>
+      <button type="button" class="kt-view-btn" data-task-view="matrix">
+        <i class="bi bi-grid-1x2"></i> Matriks 2x2
+      </button>
+    </div>
+
+    {% if daftar_matkul %}
+      <button type="button" class="kt-btn-primary" data-toggle-form="#formTugasCard">
+        <i class="bi bi-plus-lg"></i> Tambah Tugas
+      </button>
     {% endif %}
   </div>
 </div>
 
-<!-- Filter Bar -->
-<div class="kt-card p-3 mb-3">
-  <form method="GET" class="row g-2 align-items-center">
-    <div class="col-sm-4 col-md-3">
-      <select name="prioritas" class="form-select form-select-sm" onchange="this.form.submit()">
+{% if not daftar_matkul %}
+  <div class="alert alert-warning rounded-3 border-0 shadow-sm mb-4">
+    Tambahkan <a href="{{ url_for('matkul', focus=1) }}" class="fw-bold alert-link">Mata Kuliah</a> terlebih dahulu sebelum mencatat daftar tugas.
+  </div>
+{% else %}
+  <!-- Collapsible Form Card -->
+  <div id="formTugasCard" class="kt-card mb-4 {% if not daftar_tugas %}d-block{% else %}d-none{% endif %}">
+    <div class="kt-card-header">
+      <span class="fw-bold">Buat Tugas Baru</span>
+      <button type="button" class="btn-close" data-toggle-form="#formTugasCard" aria-label="Tutup"></button>
+    </div>
+    <div class="kt-card-body">
+      <form method="POST" data-validate-task>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3 mb-3">
+          <div class="col-md-3">
+            <label class="kt-label">Mata Kuliah</label>
+            <select name="id_matkul" class="form-select kt-select" required>
+              {% for m in daftar_matkul %}
+                <option value="{{ m.id_matkul }}">{{ m.kode_matkul }} &mdash; {{ m.nama_matkul }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="kt-label">Judul Tugas</label>
+            <input type="text" name="judul_tugas" class="form-control kt-input" placeholder="Contoh: Laporan Praktikum Modul 4" required>
+          </div>
+          <div class="col-md-3">
+            <label class="kt-label">Tenggat Waktu</label>
+            <input type="datetime-local" name="tenggat_waktu" class="form-control kt-input" required>
+          </div>
+          <div class="col-md-3">
+            <label class="kt-label">Pengingat (Opsional)</label>
+            <input type="datetime-local" name="waktu_pengingat" class="form-control kt-input">
+          </div>
+        </div>
+
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label class="kt-label">Deskripsi / Catatan</label>
+            <input type="text" name="deskripsi" class="form-control kt-input" placeholder="Detail ketentuan pengumpulan...">
+          </div>
+          <div class="col-md-3">
+            <label class="kt-label">Prioritas (Eisenhower)</label>
+            <select name="tingkat_prioritas" class="form-select kt-select" required>
+              {% for p in prioritas_list %}
+                <option value="{{ p }}">{{ p }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="kt-label">Status Awal</label>
+            <select name="status_pengerjaan" class="form-select kt-select" required>
+              {% for s in status_list %}
+                <option value="{{ s }}">{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="kt-btn-primary w-100">Simpan Tugas</button>
+          </div>
+        </div>
+
+        <div data-task-error class="small text-danger mt-2 d-none"></div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+<!-- Instant Client-Side Filter Bar -->
+<div class="kt-card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <select id="filterPriorityClient" class="form-select kt-select">
         <option value="">Semua Tingkat Prioritas</option>
         {% for p in prioritas_list %}
           <option value="{{ p }}" {% if filter_prioritas == p %}selected{% endif %}>{{ p }}</option>
         {% endfor %}
       </select>
     </div>
-    <div class="col-sm-4 col-md-3">
-      <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+    <div class="col-md-4">
+      <select id="filterStatusClient" class="form-select kt-select">
         <option value="">Semua Status Pengerjaan</option>
         {% for s in status_list %}
           <option value="{{ s }}" {% if filter_status == s %}selected{% endif %}>{{ s }}</option>
         {% endfor %}
       </select>
     </div>
-    {% if filter_prioritas or filter_status %}
-    <div class="col-sm-4 col-md-2">
-      <a href="{{ url_for('tugas') }}" class="btn btn-outline-secondary btn-sm w-100">Reset Filter</a>
+    <div class="col-md-4 text-md-end">
+      <button type="button" id="resetTaskFilterBtn" class="kt-btn-secondary d-none">
+        <i class="bi bi-arrow-counterclockwise"></i> Reset Filter
+      </button>
     </div>
-    {% endif %}
-  </form>
+  </div>
 </div>
 
-<!-- Tabel Daftar Tugas -->
-<div class="kt-card overflow-hidden">
+<!-- Empty State for Filter -->
+<div id="taskFilterEmpty" class="kt-card text-center py-5 d-none mb-4">
+  <i class="bi bi-funnel fs-2 d-block mb-2" style="color: var(--kt-text-muted);"></i>
+  <div class="fw-bold mb-1">Tidak Ada Tugas yang Sesuai Filter</div>
+  <div class="small" style="color: var(--kt-text-muted);">Ubah kombinasi filter prioritas atau status pengerjaan untuk melihat tugas lainnya.</div>
+</div>
+
+<!-- VIEW 1: Table View -->
+<div id="taskTableContainer" class="kt-card overflow-hidden">
   <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
+    <table class="kt-table kt-responsive-table">
       <thead>
-        <tr class="small text-uppercase text-secondary">
+        <tr>
           <th>Mata Kuliah</th>
           <th>Detail Tugas</th>
           <th>Tenggat</th>
@@ -113,150 +146,213 @@
       </thead>
       <tbody>
         {% for t in daftar_tugas %}
-        <tr class="{% if t.status_pengerjaan == 'Selesai' %}opacity-75{% endif %}">
-          <td>
-            <span class="badge px-2 py-1" style="background-color: {{ t.warna_label }};">{{ t.kode_matkul }}</span>
-          </td>
-          <td>
-            <div class="fw-semibold {% if t.status_pengerjaan == 'Selesai' %}text-decoration-line-through text-secondary{% endif %}">
-              {{ t.judul_tugas }}
-            </div>
-            {% if t.deskripsi %}
-              <small class="text-secondary d-block">{{ t.deskripsi }}</small>
-            {% endif %}
-          </td>
-          <td class="text-nowrap">
-            <div class="small fw-medium">{{ t.tenggat_waktu.strftime('%d %b %Y, %H:%M') }}</div>
-            {% if now is defined and t.status_pengerjaan != 'Selesai' and t.tenggat_waktu < now %}
-              <span class="badge bg-danger bg-opacity-10 text-danger">Terlewat</span>
-            {% endif %}
-          </td>
-          <td>
-            {% if t.tingkat_prioritas == 'Mendesak & Penting' %}
-              <span class="badge bg-danger bg-opacity-10 text-danger">{{ t.tingkat_prioritas }}</span>
-            {% elif t.tingkat_prioritas == 'Mendesak' %}
-              <span class="badge bg-warning bg-opacity-10 text-warning">{{ t.tingkat_prioritas }}</span>
-            {% elif t.tingkat_prioritas == 'Penting' %}
-              <span class="badge bg-primary bg-opacity-10 text-primary">{{ t.tingkat_prioritas }}</span>
-            {% else %}
-              <span class="badge bg-secondary bg-opacity-10 text-secondary">{{ t.tingkat_prioritas }}</span>
-            {% endif %}
-          </td>
-          <td>
-            <form method="POST" action="{{ url_for('update_status_tugas', id_tugas=t.id_tugas) }}">
-              <select name="status_pengerjaan" class="form-select form-select-sm" style="min-width: 155px;" onchange="this.form.submit()">
-                {% for s in status_list %}
-                  <option value="{{ s }}" {% if t.status_pengerjaan == s %}selected{% endif %}>{{ s }}</option>
-                {% endfor %}
-              </select>
-            </form>
-          </td>
-          <td class="text-end text-nowrap">
-            <button type="button"
-                    class="btn btn-sm btn-outline-secondary js-edit-tugas"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalEditTugas"
-                    data-action="{{ url_for('edit_tugas', id_tugas=t.id_tugas) }}"
-                    data-matkul="{{ t.id_matkul }}"
-                    data-judul="{{ t.judul_tugas }}"
-                    data-deskripsi="{{ t.deskripsi or '' }}"
-                    data-tenggat="{{ t.tenggat_waktu.strftime('%Y-%m-%dT%H:%M') }}"
-                    data-pengingat="{{ t.waktu_pengingat.strftime('%Y-%m-%dT%H:%M') if t.waktu_pengingat else '' }}"
-                    data-prioritas="{{ t.tingkat_prioritas }}"
-                    data-status="{{ t.status_pengerjaan }}">
-              Ubah
-            </button>
-            <form method="POST" action="{{ url_for('delete_tugas', id_tugas=t.id_tugas) }}" class="d-inline" onsubmit="return confirm('Hapus tugas ini?')">
-              <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-            </form>
-          </td>
-        </tr>
+          <tr data-task-item
+              data-task-id-item="{{ t.id_tugas }}"
+              data-priority="{{ t.tingkat_prioritas }}"
+              data-status="{{ t.status_pengerjaan }}"
+              class="{% if t.status_pengerjaan == 'Selesai' %}kt-task-completed{% endif %}">
+            <td data-label="Mata Kuliah">
+              <span class="kt-course-badge" style="background-color: {{ t.warna_label }};">{{ t.kode_matkul }}</span>
+            </td>
+            <td data-label="Detail Tugas" class="kt-td-block" style="max-width: 360px;">
+              <div class="fw-bold kt-task-title mb-1">{{ t.judul_tugas }}</div>
+              {% if t.deskripsi %}
+                <div class="small kt-task-desc" style="color: var(--kt-text-muted);">{{ t.deskripsi }}</div>
+              {% endif %}
+            </td>
+            <td data-label="Tenggat" class="text-nowrap">
+              <span class="fw-medium {% if t.status_pengerjaan != 'Selesai' and t.tenggat_waktu < now %}text-danger{% endif %}">
+                {{ t.tenggat_waktu.strftime('%d %b %Y, %H:%M') }}
+              </span>
+            </td>
+            <td data-label="Prioritas">
+              {% if t.tingkat_prioritas == 'Mendesak & Penting' %}
+                <span class="kt-prio-badge kt-prio-urgent-important">{{ t.tingkat_prioritas }}</span>
+              {% elif t.tingkat_prioritas == 'Penting' %}
+                <span class="kt-prio-badge kt-prio-important">{{ t.tingkat_prioritas }}</span>
+              {% elif t.tingkat_prioritas == 'Mendesak' %}
+                <span class="kt-prio-badge kt-prio-urgent">{{ t.tingkat_prioritas }}</span>
+              {% else %}
+                <span class="kt-prio-badge kt-prio-not-urgent">{{ t.tingkat_prioritas }}</span>
+              {% endif %}
+            </td>
+            <td data-label="Status">
+              <!-- [Frontend #1] Wide non-truncating status dropdown + [Backend #26] AJAX sync -->
+              <form method="POST" action="{{ url_for('update_status_tugas', id_tugas=t.id_tugas) }}" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status_pengerjaan"
+                        class="form-select kt-select kt-status-select"
+                        data-ajax-status-select
+                        data-task-id="{{ t.id_tugas }}"
+                        data-status-url="{{ url_for('update_status_tugas', id_tugas=t.id_tugas) }}"
+                        aria-label="Status Pengerjaan">
+                  {% for s in status_list %}
+                    <option value="{{ s }}" {% if s == t.status_pengerjaan %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+            </td>
+            <td data-label="Aksi" class="text-end">
+              <div class="d-inline-flex gap-2">
+                <button type="button" class="kt-btn-action-edit" data-bs-toggle="modal" data-bs-target="#editTugas{{ t.id_tugas }}">Ubah</button>
+                <button type="button" class="kt-btn-action-delete"
+                        data-delete-url="{{ url_for('delete_tugas', id_tugas=t.id_tugas) }}"
+                        data-delete-name="{{ t.judul_tugas }} ({{ t.kode_matkul }})">
+                  Hapus
+                </button>
+              </div>
+            </td>
+          </tr>
         {% else %}
-        <tr>
-          <td colspan="6" class="text-center py-5 text-secondary">Tidak ada tugas yang ditemukan.</td>
-        </tr>
+          <tr>
+            <td colspan="6" class="text-center py-5" style="color: var(--kt-text-muted);">
+              Belum ada daftar tugas. Klik "+ Tambah Tugas" untuk mulai mencatat tugas perkuliahan Anda.
+            </td>
+          </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
 
-<!-- Single Reusable Modal Edit Tugas -->
-<div class="modal fade" id="modalEditTugas" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <form method="POST" id="formEditTugas" class="modal-content kt-card">
-      <div class="modal-header border-bottom" style="border-color: var(--kt-border) !important;">
-        <h6 class="modal-title fw-bold">Ubah Detail Tugas</h6>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-      </div>
-      <div class="modal-body">
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">Mata Kuliah</label>
-          <select name="id_matkul" id="editTugasMatkul" class="form-select" required>
-            {% for m in daftar_matkul %}
-              <option value="{{ m.id_matkul }}">{{ m.kode_matkul }} — {{ m.nama_matkul }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">Judul Tugas</label>
-          <input type="text" name="judul_tugas" id="editTugasJudul" class="form-control" required>
-        </div>
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">Deskripsi</label>
-          <textarea name="deskripsi" id="editTugasDeskripsi" class="form-control" rows="2"></textarea>
-        </div>
-        <div class="row g-2 mb-3">
-          <div class="col-6">
-            <label class="form-label small fw-semibold">Tenggat Waktu</label>
-            <input type="datetime-local" name="tenggat_waktu" id="editTugasTenggat" class="form-control" required>
-          </div>
-          <div class="col-6">
-            <label class="form-label small fw-semibold">Waktu Pengingat</label>
-            <input type="datetime-local" name="waktu_pengingat" id="editTugasPengingat" class="form-control">
-          </div>
-        </div>
-        <div class="row g-2">
-          <div class="col-6">
-            <label class="form-label small fw-semibold">Tingkat Prioritas</label>
-            <select name="tingkat_prioritas" id="editTugasPrioritas" class="form-select">
-              {% for p in prioritas_list %}
-                <option value="{{ p }}">{{ p }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="col-6">
-            <label class="form-label small fw-semibold">Status Pengerjaan</label>
-            <select name="status_pengerjaan" id="editTugasStatus" class="form-select">
-              {% for s in status_list %}
-                <option value="{{ s }}">{{ s }}</option>
-              {% endfor %}
-            </select>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer border-top" style="border-color: var(--kt-border) !important;">
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-        <button type="submit" class="btn btn-primary btn-sm px-3">Simpan Perubahan</button>
-      </div>
-    </form>
-  </div>
-</div>
-{% endblock %}
+<!-- VIEW 2: [Frontend #4] Eisenhower 4-Quadrant Matrix View -->
+<div id="taskMatrixContainer" class="row g-3 d-none">
+  {% set quadrants = [
+    ('Mendesak & Penting', 'Kuadran I • Lakukan Segera', 'kt-prio-urgent-important'),
+    ('Penting', 'Kuadran II • Jadwalkan Terencana', 'kt-prio-important'),
+    ('Mendesak', 'Kuadran III • Selesaikan Cepat', 'kt-prio-urgent'),
+    ('Tidak Mendesak', 'Kuadran IV • Evaluasi / Tunda', 'kt-prio-not-urgent')
+  ] %}
 
-{% block extra_js %}
-<script>
-  document.querySelectorAll('.js-edit-tugas').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.getElementById('formEditTugas').action = btn.dataset.action;
-      document.getElementById('editTugasMatkul').value = btn.dataset.matkul;
-      document.getElementById('editTugasJudul').value = btn.dataset.judul;
-      document.getElementById('editTugasDeskripsi').value = btn.dataset.deskripsi;
-      document.getElementById('editTugasTenggat').value = btn.dataset.tenggat;
-      document.getElementById('editTugasPengingat').value = btn.dataset.pengingat;
-      document.getElementById('editTugasPrioritas').value = btn.dataset.prioritas;
-      document.getElementById('editTugasStatus').value = btn.dataset.status;
-    });
-  });
-</script>
+  {% for prio_name, subtitle, badge_cls in quadrants %}
+    {% set q_tasks = daftar_tugas | selectattr('tingkat_prioritas', 'equalto', prio_name) | list %}
+    <div class="col-lg-6">
+      <div class="kt-quadrant-card">
+        <div class="kt-quadrant-header">
+          <div>
+            <span class="kt-prio-badge {{ badge_cls }} mb-1">{{ prio_name }}</span>
+            <div class="small" style="color: var(--kt-text-muted);">{{ subtitle }}</div>
+          </div>
+          <span class="kt-pill-badge" data-quadrant-count>{{ q_tasks|length }}</span>
+        </div>
+
+        <div data-quadrant-list>
+          {% for t in q_tasks %}
+            <div class="kt-quadrant-task {% if t.status_pengerjaan == 'Selesai' %}kt-task-completed{% endif %}"
+                 data-task-item
+                 data-task-id-item="{{ t.id_tugas }}"
+                 data-priority="{{ t.tingkat_prioritas }}"
+                 data-status="{{ t.status_pengerjaan }}">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <span class="kt-course-badge" style="background-color: {{ t.warna_label }};">{{ t.kode_matkul }}</span>
+                <span class="small {% if t.status_pengerjaan != 'Selesai' and t.tenggat_waktu < now %}text-danger fw-semibold{% else %}text-secondary{% endif %}">
+                  {{ t.tenggat_waktu.strftime('%d %b %Y, %H:%M') }}
+                </span>
+              </div>
+
+              <div class="fw-bold kt-task-title mb-1">{{ t.judul_tugas }}</div>
+              {% if t.deskripsi %}
+                <div class="small kt-task-desc mb-2" style="color: var(--kt-text-muted);">{{ t.deskripsi }}</div>
+              {% endif %}
+
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top border-secondary border-opacity-25">
+                <select class="form-select kt-select kt-status-select"
+                        data-ajax-status-select
+                        data-task-id="{{ t.id_tugas }}"
+                        data-status-url="{{ url_for('update_status_tugas', id_tugas=t.id_tugas) }}">
+                  {% for s in status_list %}
+                    <option value="{{ s }}" {% if s == t.status_pengerjaan %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+
+                <div class="d-inline-flex gap-2">
+                  <button type="button" class="kt-btn-action-edit" data-bs-toggle="modal" data-bs-target="#editTugas{{ t.id_tugas }}">Ubah</button>
+                  <button type="button" class="kt-btn-action-delete"
+                          data-delete-url="{{ url_for('delete_tugas', id_tugas=t.id_tugas) }}"
+                          data-delete-name="{{ t.judul_tugas }} ({{ t.kode_matkul }})">
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div data-quadrant-empty class="text-center py-4 small {% if q_tasks|length > 0 %}d-none{% endif %}" style="color: var(--kt-text-muted);">
+          Tidak ada tugas pada kuadran ini.
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Modals Edit Tugas (Shared across Table & Matrix views) -->
+{% for t in daftar_tugas %}
+  <div class="modal fade" id="editTugas{{ t.id_tugas }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form method="POST" action="{{ url_for('edit_tugas', id_tugas=t.id_tugas) }}" class="modal-content kt-modal-content" data-validate-task>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-header kt-modal-header">
+          <h5 class="modal-title fw-bold">Ubah Tugas</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="kt-label">Mata Kuliah</label>
+            <select name="id_matkul" class="form-select kt-select" required>
+              {% for m in daftar_matkul %}
+                <option value="{{ m.id_matkul }}" {% if m.id_matkul == t.id_matkul %}selected{% endif %}>
+                  {{ m.kode_matkul }} &mdash; {{ m.nama_matkul }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="kt-label">Judul Tugas</label>
+            <input type="text" name="judul_tugas" class="form-control kt-input" value="{{ t.judul_tugas }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="kt-label">Deskripsi / Catatan</label>
+            <textarea name="deskripsi" class="form-control kt-input" rows="2">{{ t.deskripsi or '' }}</textarea>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="kt-label">Tenggat Waktu</label>
+              <input type="datetime-local" name="tenggat_waktu" class="form-control kt-input"
+                     value="{{ t.tenggat_waktu.strftime('%Y-%m-%dT%H:%M') }}" required>
+            </div>
+            <div class="col-6">
+              <label class="kt-label">Waktu Pengingat</label>
+              <input type="datetime-local" name="waktu_pengingat" class="form-control kt-input"
+                     value="{{ t.waktu_pengingat.strftime('%Y-%m-%dT%H:%M') if t.waktu_pengingat else '' }}">
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="kt-label">Tingkat Prioritas</label>
+              <select name="tingkat_prioritas" class="form-select kt-select" required>
+                {% for p in prioritas_list %}
+                  <option value="{{ p }}" {% if p == t.tingkat_prioritas %}selected{% endif %}>{{ p }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="kt-label">Status Pengerjaan</label>
+              <select name="status_pengerjaan" class="form-select kt-select" required>
+                {% for s in status_list %}
+                  <option value="{{ s }}" {% if s == t.status_pengerjaan %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div data-task-error class="small text-danger mt-2 d-none"></div>
+        </div>
+        <div class="modal-footer kt-modal-footer">
+          <button type="button" class="kt-btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="kt-btn-primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endfor %}
 {% endblock %}

@@ -2,79 +2,104 @@
 {% block title %}Jadwal Kuliah — KuliahTrack{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
   <div>
-    <h4 class="fw-bold mb-1">Jadwal Kuliah Mingguan</h4>
-    <p class="text-secondary small mb-0">Atur sesi perkuliahan teori maupun praktikum per hari</p>
+    <h1 class="kt-page-title">Jadwal Kuliah Mingguan</h1>
+    <p class="kt-page-subtitle">Atur sesi perkuliahan teori maupun praktikum per hari</p>
   </div>
-</div>
-
-<!-- Form Tambah Jadwal -->
-<div class="kt-card p-3 p-md-4 mb-4">
-  <h6 class="fw-bold mb-3">Tambah Sesi Jadwal</h6>
-  {% if not daftar_matkul %}
-    <div class="alert alert-warning mb-0">
-      Belum ada mata kuliah. Silakan tambahkan <a href="{{ url_for('matkul') }}" class="fw-semibold">mata kuliah</a> terlebih dahulu.
-    </div>
-  {% else %}
-    <form method="POST" class="row g-3">
-      <div class="col-md-4">
-        <label class="form-label small fw-semibold">Mata Kuliah</label>
-        <select name="id_matkul" class="form-select" required>
-          {% for m in daftar_matkul %}
-            <option value="{{ m.id_matkul }}">{{ m.kode_matkul }} — {{ m.nama_matkul }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="col-6 col-md-2">
-        <label class="form-label small fw-semibold">Hari</label>
-        <select name="hari" class="form-select" required>
-          {% for h in hari_list %}
-            <option value="{{ h }}">{{ h }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="col-6 col-md-2">
-        <label class="form-label small fw-semibold">Jam Mulai</label>
-        <input type="time" name="jam_mulai" class="form-control" required>
-      </div>
-      <div class="col-6 col-md-2">
-        <label class="form-label small fw-semibold">Jam Selesai</label>
-        <input type="time" name="jam_selesai" class="form-control" required>
-      </div>
-      <div class="col-6 col-md-2">
-        <label class="form-label small fw-semibold">Jenis Kelas</label>
-        <select name="jenis_kelas" class="form-select">
-          {% for jk in jenis_kelas_list %}
-            <option value="{{ jk }}">{{ jk }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="col-md-10">
-        <label class="form-label small fw-semibold">Ruangan / Link Kelas</label>
-        <input type="text" name="ruangan" class="form-control" placeholder="Contoh: Gedung A - R.302 atau Zoom">
-      </div>
-      <div class="col-md-2 d-flex align-items-end">
-        <button type="submit" class="btn btn-primary w-100">Simpan</button>
-      </div>
-    </form>
+  {% if daftar_matkul %}
+    <button type="button" class="kt-btn-primary" data-toggle-form="#formJadwalCard">
+      <i class="bi bi-plus-lg"></i> Tambah Sesi Jadwal
+    </button>
   {% endif %}
 </div>
 
-<!-- Filter Hari Instan (Client-Side) -->
-<div class="d-flex flex-wrap gap-1 mb-3" id="dayFilterGroup">
-  <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" data-day="ALL">Semua Hari</button>
+{% if not daftar_matkul %}
+  <div class="alert alert-warning rounded-3 border-0 shadow-sm mb-4">
+    Tambahkan <a href="{{ url_for('matkul', focus=1) }}" class="fw-bold alert-link">Mata Kuliah</a> terlebih dahulu sebelum menyusun jadwal kuliah mingguan.
+  </div>
+{% else %}
+  <!-- Collapsible Form Card -->
+  <div id="formJadwalCard" class="kt-card mb-4 {% if not daftar_jadwal %}d-block{% else %}d-none{% endif %}">
+    <div class="kt-card-header">
+      <span class="fw-bold">Tambah Sesi Jadwal</span>
+      <button type="button" class="btn-close" data-toggle-form="#formJadwalCard" aria-label="Tutup"></button>
+    </div>
+    <div class="kt-card-body">
+      <form method="POST" data-validate-schedule>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="kt-label">Mata Kuliah</label>
+            <select name="id_matkul" class="form-select kt-select" required>
+              {% for m in daftar_matkul %}
+                <option value="{{ m.id_matkul }}">{{ m.kode_matkul }} &mdash; {{ m.nama_matkul }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="kt-label">Hari</label>
+            <select name="hari" class="form-select kt-select" required>
+              {% for h in hari_list %}
+                <option value="{{ h }}">{{ h }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="kt-label">Jam Mulai</label>
+            <input type="time" name="jam_mulai" class="form-control kt-input" required>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="kt-label">Jam Selesai</label>
+            <input type="time" name="jam_selesai" class="form-control kt-input" required>
+          </div>
+          <div class="col-md-2">
+            <label class="kt-label">Jenis Kelas</label>
+            <select name="jenis_kelas" class="form-select kt-select" required>
+              {% for jk in jenis_kelas_list %}
+                <option value="{{ jk }}">{{ jk }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="row g-3 align-items-end">
+          <div class="col-md-10">
+            <label class="kt-label">Ruangan / Link Kelas</label>
+            <input type="text" name="ruangan" class="form-control kt-input" placeholder="Contoh: Gedung A - R.302 atau Zoom">
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="kt-btn-primary w-100">Simpan</button>
+          </div>
+        </div>
+
+        <div data-schedule-error class="small text-danger mt-2 d-none"></div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+<!-- Day Filter Pills -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <button type="button" class="kt-day-pill active" data-filter-day="ALL">Semua Hari</button>
   {% for h in hari_list %}
-    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-day="{{ h }}">{{ h }}</button>
+    <button type="button" class="kt-day-pill" data-filter-day="{{ h }}">{{ h }}</button>
   {% endfor %}
 </div>
 
-<!-- Tabel Jadwal -->
-<div class="kt-card overflow-hidden">
+<!-- Empty State for Day Filter -->
+<div id="scheduleFilterEmpty" class="kt-card text-center py-5 d-none">
+  <i class="bi bi-calendar-x fs-2 d-block mb-2" style="color: var(--kt-text-muted);"></i>
+  <div class="fw-bold mb-1">Tidak Ada Jadwal di Hari <span id="scheduleEmptyDayText"></span></div>
+  <div class="small" style="color: var(--kt-text-muted);">Pilih hari lain atau klik "+ Tambah Sesi Jadwal" untuk menambahkan sesi baru.</div>
+</div>
+
+<!-- Table Card -->
+<div id="scheduleTableWrapper" class="kt-card overflow-hidden">
   <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0" id="tabelJadwal">
+    <table class="kt-table kt-responsive-table">
       <thead>
-        <tr class="small text-uppercase text-secondary">
+        <tr>
           <th>Hari</th>
           <th>Waktu</th>
           <th>Mata Kuliah</th>
@@ -85,142 +110,103 @@
       </thead>
       <tbody>
         {% for j in daftar_jadwal %}
-        <tr data-hari="{{ j.hari }}">
-          <td class="fw-semibold">{{ j.hari }}</td>
-          <td>
-            <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold">
-              {{ j.jam_mulai }} – {{ j.jam_selesai }}
-            </span>
-          </td>
-          <td>
-            <span class="badge me-1" style="background-color: {{ j.warna_label }};">{{ j.kode_matkul }}</span>
-            <span class="fw-medium">{{ j.nama_matkul }}</span>
-          </td>
-          <td>
-            <span class="badge {% if j.jenis_kelas == 'Praktikum' %}bg-info bg-opacity-10 text-info{% else %}bg-secondary bg-opacity-10 text-body{% endif %}">
-              {{ j.jenis_kelas }}
-            </span>
-          </td>
-          <td class="text-secondary">{{ j.ruangan or '-' }}</td>
-          <td class="text-end text-nowrap">
-            <button type="button"
-                    class="btn btn-sm btn-outline-secondary js-edit-jadwal"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalEditJadwal"
-                    data-action="{{ url_for('edit_jadwal', id_jadwal=j.id_jadwal) }}"
-                    data-matkul="{{ j.id_matkul }}"
-                    data-hari="{{ j.hari }}"
-                    data-mulai="{{ j.jam_mulai }}"
-                    data-selesai="{{ j.jam_selesai }}"
-                    data-ruangan="{{ j.ruangan or '' }}"
-                    data-jenis="{{ j.jenis_kelas }}">
-              Ubah
-            </button>
-            <form method="POST" action="{{ url_for('delete_jadwal', id_jadwal=j.id_jadwal) }}" class="d-inline" onsubmit="return confirm('Hapus sesi jadwal ini?')">
-              <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-            </form>
-          </td>
-        </tr>
+          <tr data-schedule-day="{{ j.hari }}">
+            <td data-label="Hari" class="fw-semibold">{{ j.hari }}</td>
+            <td data-label="Waktu">
+              <span class="kt-time-pill">{{ j.jam_mulai }} &ndash; {{ j.jam_selesai }}</span>
+            </td>
+            <td data-label="Mata Kuliah">
+              <div class="d-flex align-items-center gap-2">
+                <span class="kt-course-badge" style="background-color: {{ j.warna_label }};">{{ j.kode_matkul }}</span>
+                <span class="fw-semibold">{{ j.nama_matkul }}</span>
+              </div>
+            </td>
+            <td data-label="Jenis">
+              <span class="kt-pill-badge">{{ j.jenis_kelas }}</span>
+            </td>
+            <td data-label="Ruangan" style="color: var(--kt-text-muted);">{{ j.ruangan or '-' }}</td>
+            <td data-label="Aksi" class="text-end">
+              <div class="d-inline-flex gap-2">
+                <button type="button" class="kt-btn-action-edit" data-bs-toggle="modal" data-bs-target="#editJadwal{{ j.id_jadwal }}">Ubah</button>
+                <button type="button" class="kt-btn-action-delete"
+                        data-delete-url="{{ url_for('delete_jadwal', id_jadwal=j.id_jadwal) }}"
+                        data-delete-name="Jadwal {{ j.nama_matkul }} ({{ j.hari }}, {{ j.jam_mulai }}–{{ j.jam_selesai }})">
+                  Hapus
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Modal Edit Jadwal -->
+          <div class="modal fade" id="editJadwal{{ j.id_jadwal }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <form method="POST" action="{{ url_for('edit_jadwal', id_jadwal=j.id_jadwal) }}" class="modal-content kt-modal-content" data-validate-schedule>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header kt-modal-header">
+                  <h5 class="modal-title fw-bold">Ubah Jadwal Kuliah</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label class="kt-label">Mata Kuliah</label>
+                    <select name="id_matkul" class="form-select kt-select" required>
+                      {% for m in daftar_matkul %}
+                        <option value="{{ m.id_matkul }}" {% if m.id_matkul == j.id_matkul %}selected{% endif %}>
+                          {{ m.kode_matkul }} &mdash; {{ m.nama_matkul }}
+                        </option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-6">
+                      <label class="kt-label">Hari</label>
+                      <select name="hari" class="form-select kt-select" required>
+                        {% for h in hari_list %}
+                          <option value="{{ h }}" {% if h == j.hari %}selected{% endif %}>{{ h }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-6">
+                      <label class="kt-label">Jenis Kelas</label>
+                      <select name="jenis_kelas" class="form-select kt-select" required>
+                        {% for jk in jenis_kelas_list %}
+                          <option value="{{ jk }}" {% if jk == j.jenis_kelas %}selected{% endif %}>{{ jk }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-6">
+                      <label class="kt-label">Jam Mulai</label>
+                      <input type="time" name="jam_mulai" class="form-control kt-input" value="{{ j.jam_mulai }}" required>
+                    </div>
+                    <div class="col-6">
+                      <label class="kt-label">Jam Selesai</label>
+                      <input type="time" name="jam_selesai" class="form-control kt-input" value="{{ j.jam_selesai }}" required>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="kt-label">Ruangan / Link Kelas</label>
+                    <input type="text" name="ruangan" class="form-control kt-input" value="{{ j.ruangan or '' }}">
+                  </div>
+                  <div data-schedule-error class="small text-danger mt-2 d-none"></div>
+                </div>
+                <div class="modal-footer kt-modal-footer">
+                  <button type="button" class="kt-btn-secondary" data-bs-dismiss="modal">Batal</button>
+                  <button type="submit" class="kt-btn-primary">Simpan Perubahan</button>
+                </div>
+              </form>
+            </div>
+          </div>
         {% else %}
-        <tr>
-          <td colspan="6" class="text-center py-5 text-secondary">Belum ada jadwal kuliah tersimpan.</td>
-        </tr>
+          <tr>
+            <td colspan="6" class="text-center py-5" style="color: var(--kt-text-muted);">
+              Belum ada jadwal kuliah tersimpan. Tambahkan sesi perkuliahan mingguan Anda.
+            </td>
+          </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
-
-<!-- Single Reusable Modal Edit Jadwal -->
-<div class="modal fade" id="modalEditJadwal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <form method="POST" id="formEditJadwal" class="modal-content kt-card">
-      <div class="modal-header border-bottom" style="border-color: var(--kt-border) !important;">
-        <h6 class="modal-title fw-bold">Ubah Jadwal Kuliah</h6>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-      </div>
-      <div class="modal-body">
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">Mata Kuliah</label>
-          <select name="id_matkul" id="editJadwalMatkul" class="form-select" required>
-            {% for m in daftar_matkul %}
-              <option value="{{ m.id_matkul }}">{{ m.kode_matkul }} — {{ m.nama_matkul }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="row g-2 mb-3">
-          <div class="col-6">
-            <label class="form-label small fw-semibold">Hari</label>
-            <select name="hari" id="editJadwalHari" class="form-select" required>
-              {% for h in hari_list %}
-                <option value="{{ h }}">{{ h }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="col-6">
-            <label class="form-label small fw-semibold">Jenis Kelas</label>
-            <select name="jenis_kelas" id="editJadwalJenis" class="form-select">
-              {% for jk in jenis_kelas_list %}
-                <option value="{{ jk }}">{{ jk }}</option>
-              {% endfor %}
-            </select>
-          </div>
-        </div>
-        <div class="row g-2 mb-3">
-          <div class="col-6">
-            <label class="form-label small fw-semibold">Jam Mulai</label>
-            <input type="time" name="jam_mulai" id="editJadwalMulai" class="form-control" required>
-          </div>
-          <div class="col-6">
-            <label class="form-label small fw-semibold">Jam Selesai</label>
-            <input type="time" name="jam_selesai" id="editJadwalSelesai" class="form-control" required>
-          </div>
-        </div>
-        <div>
-          <label class="form-label small fw-semibold">Ruangan</label>
-          <input type="text" name="ruangan" id="editJadwalRuangan" class="form-control">
-        </div>
-      </div>
-      <div class="modal-footer border-top" style="border-color: var(--kt-border) !important;">
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-        <button type="submit" class="btn btn-primary btn-sm px-3">Simpan Perubahan</button>
-      </div>
-    </form>
-  </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-  // Dynamic Edit Modal
-  document.querySelectorAll('.js-edit-jadwal').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.getElementById('formEditJadwal').action = btn.dataset.action;
-      document.getElementById('editJadwalMatkul').value = btn.dataset.matkul;
-      document.getElementById('editJadwalHari').value = btn.dataset.hari;
-      document.getElementById('editJadwalMulai').value = btn.dataset.mulai;
-      document.getElementById('editJadwalSelesai').value = btn.dataset.selesai;
-      document.getElementById('editJadwalRuangan').value = btn.dataset.ruangan;
-      document.getElementById('editJadwalJenis').value = btn.dataset.jenis;
-    });
-  });
-
-  // Zero-Latency Client-Side Day Filter
-  const dayButtons = document.querySelectorAll('#dayFilterGroup button');
-  const scheduleRows = document.querySelectorAll('#tabelJadwal tbody tr[data-hari]');
-  dayButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      dayButtons.forEach(b => {
-        b.classList.remove('btn-primary');
-        b.classList.add('btn-outline-secondary');
-      });
-      btn.classList.remove('btn-outline-secondary');
-      btn.classList.add('btn-primary');
-      const day = btn.dataset.day;
-      scheduleRows.forEach(row => {
-        row.style.display = (day === 'ALL' || row.dataset.hari === day) ? '' : 'none';
-      });
-    });
-  });
-</script>
 {% endblock %}

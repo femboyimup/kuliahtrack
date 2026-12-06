@@ -2,54 +2,58 @@
 {% block title %}Mata Kuliah — KuliahTrack{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
   <div>
-    <h4 class="fw-bold mb-1">Daftar Mata Kuliah</h4>
-    <p class="text-secondary small mb-0">Kelola mata kuliah beserta kode warna untuk identifikasi jadwal dan tugas</p>
+    <h1 class="kt-page-title">Daftar Mata Kuliah</h1>
+    <p class="kt-page-subtitle">Kelola mata kuliah beserta kode warna untuk identifikasi jadwal dan tugas</p>
   </div>
-  <button class="btn btn-primary btn-sm px-3" type="button" data-bs-toggle="collapse" data-bs-target="#formTambahMatkul">
-    + Tambah Mata Kuliah
+  <button type="button" class="kt-btn-primary" data-toggle-form="#formMatkulCard">
+    <i class="bi bi-plus-lg"></i> Tambah Mata Kuliah
   </button>
 </div>
 
-<!-- Form Tambah (Collapsible) -->
-<div class="collapse show mb-4" id="formTambahMatkul">
-  <div class="kt-card p-3 p-md-4">
-    <h6 class="fw-bold mb-3">Tambah Mata Kuliah Baru</h6>
-    <form method="POST" class="row g-3">
-      <div class="col-6 col-md-2">
-        <label class="form-label small fw-semibold">Kode</label>
-        <input type="text" name="kode_matkul" class="form-control" placeholder="IF101" required>
+<!-- Collapsible Form Card -->
+<div id="formMatkulCard" class="kt-card mb-4 {% if not daftar_matkul %}d-block{% else %}d-none{% endif %}">
+  <div class="kt-card-header">
+    <span class="fw-bold">Tambah Mata Kuliah Baru</span>
+    <button type="button" class="btn-close" data-toggle-form="#formMatkulCard" aria-label="Tutup"></button>
+  </div>
+  <div class="kt-card-body">
+    <form method="POST" class="row g-3 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-2">
+        <label class="kt-label">Kode</label>
+        <input type="text" name="kode_matkul" class="form-control kt-input" placeholder="IF101" required>
       </div>
-      <div class="col-6 col-md-4">
-        <label class="form-label small fw-semibold">Nama Mata Kuliah</label>
-        <input type="text" name="nama_matkul" class="form-control" placeholder="Algoritma & Pemrograman" required>
+      <div class="col-md-4">
+        <label class="kt-label">Nama Mata Kuliah</label>
+        <input type="text" name="nama_matkul" class="form-control kt-input" placeholder="Algoritma & Pemrograman" required>
       </div>
-      <div class="col-4 col-md-1">
-        <label class="form-label small fw-semibold">SKS</label>
-        <input type="number" name="sks" class="form-control" min="1" max="10" value="3" required>
+      <div class="col-md-1">
+        <label class="kt-label">SKS</label>
+        <input type="number" name="sks" class="form-control kt-input" min="1" max="12" value="3" required>
       </div>
-      <div class="col-8 col-md-3">
-        <label class="form-label small fw-semibold">Dosen Pengampu</label>
-        <input type="text" name="dosen_pengampu" class="form-control" placeholder="Nama dosen (opsional)">
+      <div class="col-md-3">
+        <label class="kt-label">Dosen Pengampu</label>
+        <input type="text" name="dosen_pengampu" class="form-control kt-input" placeholder="Nama dosen (opsional)">
       </div>
-      <div class="col-4 col-md-1">
-        <label class="form-label small fw-semibold">Warna</label>
-        <input type="color" name="warna_label" class="form-control form-control-color w-100" value="#4f46e5">
+      <div class="col-6 col-md-1">
+        <label class="kt-label">Warna</label>
+        <input type="color" name="warna_label" class="kt-color-input" value="#4f46e5">
       </div>
-      <div class="col-8 col-md-1 d-flex align-items-end">
-        <button type="submit" class="btn btn-primary w-100">Simpan</button>
+      <div class="col-6 col-md-1">
+        <button type="submit" class="kt-btn-primary w-100">Simpan</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- Tabel Daftar Mata Kuliah -->
+<!-- Table Card -->
 <div class="kt-card overflow-hidden">
   <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
+    <table class="kt-table kt-responsive-table">
       <thead>
-        <tr class="small text-uppercase text-secondary">
+        <tr>
           <th>Kode</th>
           <th>Nama Mata Kuliah</th>
           <th>SKS</th>
@@ -59,93 +63,75 @@
       </thead>
       <tbody>
         {% for m in daftar_matkul %}
-        <tr>
-          <td>
-            <span class="badge px-2 py-1" style="background-color: {{ m.warna_label }};">{{ m.kode_matkul }}</span>
-          </td>
-          <td class="fw-semibold">{{ m.nama_matkul }}</td>
-          <td><span class="badge bg-secondary bg-opacity-10 text-body">{{ m.sks }} SKS</span></td>
-          <td class="text-secondary">{{ m.dosen_pengampu or '-' }}</td>
-          <td class="text-end text-nowrap">
-            <button type="button"
-                    class="btn btn-sm btn-outline-secondary js-edit-matkul"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalEditMatkul"
-                    data-action="{{ url_for('edit_matkul', id_matkul=m.id_matkul) }}"
-                    data-kode="{{ m.kode_matkul }}"
-                    data-nama="{{ m.nama_matkul }}"
-                    data-sks="{{ m.sks }}"
-                    data-dosen="{{ m.dosen_pengampu or '' }}"
-                    data-warna="{{ m.warna_label }}">
-              Ubah
-            </button>
-            <form method="POST" action="{{ url_for('delete_matkul', id_matkul=m.id_matkul) }}" class="d-inline" onsubmit="return confirm('Hapus mata kuliah ini beserta seluruh jadwal dan tugas terkait?')">
-              <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-            </form>
-          </td>
-        </tr>
+          <tr>
+            <td data-label="Kode">
+              <span class="kt-course-badge" style="background-color: {{ m.warna_label }};">{{ m.kode_matkul }}</span>
+            </td>
+            <td data-label="Mata Kuliah" class="fw-semibold">{{ m.nama_matkul }}</td>
+            <td data-label="SKS"><span class="kt-pill-badge">{{ m.sks }} SKS</span></td>
+            <td data-label="Dosen" style="color: var(--kt-text-muted);">{{ m.dosen_pengampu or '-' }}</td>
+            <td data-label="Aksi" class="text-end">
+              <div class="d-inline-flex gap-2">
+                <button type="button" class="kt-btn-action-edit" data-bs-toggle="modal" data-bs-target="#editMatkul{{ m.id_matkul }}">Ubah</button>
+                <button type="button" class="kt-btn-action-delete"
+                        data-delete-url="{{ url_for('delete_matkul', id_matkul=m.id_matkul) }}"
+                        data-delete-name="{{ m.kode_matkul }} - {{ m.nama_matkul }}"
+                        data-delete-note="Seluruh jadwal kuliah dan tugas yang terhubung ke mata kuliah ini juga akan terhapus.">
+                  Hapus
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Modal Edit Mata Kuliah -->
+          <div class="modal fade" id="editMatkul{{ m.id_matkul }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <form method="POST" action="{{ url_for('edit_matkul', id_matkul=m.id_matkul) }}" class="modal-content kt-modal-content">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header kt-modal-header">
+                  <h5 class="modal-title fw-bold">Ubah Mata Kuliah</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label class="kt-label">Kode Mata Kuliah</label>
+                    <input type="text" name="kode_matkul" class="form-control kt-input" value="{{ m.kode_matkul }}" required>
+                  </div>
+                  <div class="mb-3">
+                    <label class="kt-label">Nama Mata Kuliah</label>
+                    <input type="text" name="nama_matkul" class="form-control kt-input" value="{{ m.nama_matkul }}" required>
+                  </div>
+                  <div class="row g-3 mb-3">
+                    <div class="col-6">
+                      <label class="kt-label">SKS</label>
+                      <input type="number" name="sks" class="form-control kt-input" min="1" max="12" value="{{ m.sks }}" required>
+                    </div>
+                    <div class="col-6">
+                      <label class="kt-label">Warna Label</label>
+                      <input type="color" name="warna_label" class="kt-color-input" value="{{ m.warna_label }}">
+                    </div>
+                  </div>
+                  <div>
+                    <label class="kt-label">Dosen Pengampu</label>
+                    <input type="text" name="dosen_pengampu" class="form-control kt-input" value="{{ m.dosen_pengampu or '' }}">
+                  </div>
+                </div>
+                <div class="modal-footer kt-modal-footer">
+                  <button type="button" class="kt-btn-secondary" data-bs-dismiss="modal">Batal</button>
+                  <button type="submit" class="kt-btn-primary">Simpan Perubahan</button>
+                </div>
+              </form>
+            </div>
+          </div>
         {% else %}
-        <tr>
-          <td colspan="5" class="text-center py-5 text-secondary">Belum ada data mata kuliah.</td>
-        </tr>
+          <tr>
+            <td colspan="5" class="text-center py-5" style="color: var(--kt-text-muted);">
+              Belum ada mata kuliah terdaftar. Lengkapi formulir di atas untuk menambahkan mata kuliah pertama Anda.
+            </td>
+          </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
-
-<!-- Single Reusable Modal Edit -->
-<div class="modal fade" id="modalEditMatkul" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <form method="POST" id="formEditMatkul" class="modal-content kt-card">
-      <div class="modal-header border-bottom" style="border-color: var(--kt-border) !important;">
-        <h6 class="modal-title fw-bold">Ubah Mata Kuliah</h6>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-      </div>
-      <div class="modal-body">
-        <div class="row g-3">
-          <div class="col-4">
-            <label class="form-label small fw-semibold">Kode</label>
-            <input type="text" name="kode_matkul" id="editKodeMatkul" class="form-control" required>
-          </div>
-          <div class="col-8">
-            <label class="form-label small fw-semibold">Nama Mata Kuliah</label>
-            <input type="text" name="nama_matkul" id="editNamaMatkul" class="form-control" required>
-          </div>
-          <div class="col-4">
-            <label class="form-label small fw-semibold">SKS</label>
-            <input type="number" name="sks" id="editSksMatkul" class="form-control" min="1" max="10" required>
-          </div>
-          <div class="col-8">
-            <label class="form-label small fw-semibold">Warna Label</label>
-            <input type="color" name="warna_label" id="editWarnaMatkul" class="form-control form-control-color w-100">
-          </div>
-          <div class="col-12">
-            <label class="form-label small fw-semibold">Dosen Pengampu</label>
-            <input type="text" name="dosen_pengampu" id="editDosenMatkul" class="form-control">
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer border-top" style="border-color: var(--kt-border) !important;">
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-        <button type="submit" class="btn btn-primary btn-sm px-3">Simpan Perubahan</button>
-      </div>
-    </form>
-  </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-  document.querySelectorAll('.js-edit-matkul').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.getElementById('formEditMatkul').action = btn.dataset.action;
-      document.getElementById('editKodeMatkul').value = btn.dataset.kode;
-      document.getElementById('editNamaMatkul').value = btn.dataset.nama;
-      document.getElementById('editSksMatkul').value = btn.dataset.sks;
-      document.getElementById('editDosenMatkul').value = btn.dataset.dosen;
-      document.getElementById('editWarnaMatkul').value = btn.dataset.warna;
-    });
-  });
-</script>
 {% endblock %}
